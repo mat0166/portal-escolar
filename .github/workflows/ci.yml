@@ -1,0 +1,27 @@
+# Roda a cada envio. Só tem permissão de LEITURA e não usa nenhum segredo.
+name: verificacao
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: verificacao-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # versões fixadas por código do commit: uma ação adulterada não entra sozinha
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node scripts/checar-segredos.ts
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --audit-level=high

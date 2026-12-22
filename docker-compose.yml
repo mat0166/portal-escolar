@@ -1,0 +1,67 @@
+# Produção: HTTPS automático (Caddy) + portal + PostgreSQL. O banco não fica exposto na internet.
+name: portal-escolar
+services:
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: portal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?rode npm run setup}
+      PORTAL_DB_PASSWORD: ${PORTAL_DB_PASSWORD:?rode npm run setup}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d portal"]
+      interval: 5s
+      retries: 30
+    networks: [interna]
+
+  app:
+    build:
+      context: .
+      args: { OCR: "${OCR:-}" }
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      APP_URL: https://${DOMINIO:?preencha DOMINIO no .env}
+      DATABASE_URL: postgres://portal:${PORTAL_DB_PASSWORD}@db:5432/portal
+      DATA_DIR: /dados
+      TRUST_PROXY: "1"
+      APP_KEY: ${APP_KEY}
+      FILE_KEY: ${FILE_KEY}
+      BACKUP_KEY: ${BACKUP_KEY}
+      ASAAS_PERMITIR_PRODUCAO: ${ASAAS_PERMITIR_PRODUCAO:-}
+      PLATAFORMA_IPS: ${PLATAFORMA_IPS:-}
+      CLAMAV_HOST: ${CLAMAV_HOST:-}
+      # cópia do backup para fora do servidor
+      BACKUP_COPIA_URL: ${BACKUP_COPIA_URL:-}
+      BACKUP_COPIA_PASTA: ${BACKUP_COPIA_PASTA:-}
+      OCR: ${OCR:-}
+    volumes: [dados:/dados]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [interna, web]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMINIO: ${DOMINIO}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+    networks: [web]
+
+networks:
+  interna: { internal: true }
+  web: {}
+volumes:
+  pgdata: {}
+  dados: {}
+  caddy_dados: {}

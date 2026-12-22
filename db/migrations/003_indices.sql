@@ -1,0 +1,21 @@
+-- Consultas continuam rápidas com milhares de alunos e anos de histórico.
+create index alunos_nome on alunos (lower(nome)) where excluido_em is null;
+create index alunos_empresa on alunos (empresa_id) where excluido_em is null;
+create index alunos_usuario on alunos (usuario_id);
+create index responsaveis_usuario on responsaveis (usuario_id);
+create index vinculos_responsavel on aluno_responsaveis (responsavel_id);
+create index matriculas_aluno on matriculas (aluno_id);
+create index matriculas_turma on matriculas (turma_id, status);
+create index presencas_aluno on presencas (aluno_id);
+create index notas_aluno on notas (aluno_id);
+create index cobrancas_aluno on cobrancas (aluno_id, vencimento);
+create index cobrancas_empresa on cobrancas (empresa_id, vencimento);
+create index cobrancas_competencia on cobrancas (competencia);
+create index cobrancas_recentes on cobrancas (vencimento desc);
+create index cobrancas_gateway on cobrancas (gateway_id) where gateway_id is not null;
+create index documentos_aluno on documentos (aluno_id) where excluido_em is null;
+create index documentos_situacao on documentos (status) where excluido_em is null;
+create index contratos_aluno on contratos (aluno_id);
+create index solicitacoes_aluno on solicitacoes (aluno_id, status);
+create index auditoria_data on auditoria (em desc);
+create index sessoes_usuario on sessoes (usuario_id);

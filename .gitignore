@@ -1,0 +1,20 @@
+# Segredos e dados: NUNCA vão para o GitHub
+.env
+.env.*
+!.env.example
+data/
+backups/
+*.pem
+*.key
+*.sqlite
+*.db
+*.log
+# Planilhas com dados de alunos
+*.csv
+*.xlsx
+# Ferramentas
+node_modules/
+dist/
+.vscode/
+.idea/
+.DS_Store

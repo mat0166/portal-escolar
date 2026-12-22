@@ -1,0 +1,3 @@
+#!/bin/sh
+# Bloqueia o commit se houver chave, senha, e-mail real ou planilha de alunos.
+exec node scripts/checar-segredos.ts --staged

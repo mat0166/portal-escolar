@@ -1,0 +1,27 @@
+{
+	# antes de pedir um certificado, o Caddy pergunta ao portal se o endereço é de uma escola cadastrada
+	on_demand_tls {
+		ask http://app:3000/interno/dominio
+	}
+}
+
+(portal) {
+	encode gzip
+	request_body {
+		max_size 11MB
+	}
+	reverse_proxy app:3000
+}
+
+# endereço principal
+{$DOMINIO} {
+	import portal
+}
+
+# endereços próprios das escolas (cadastrados no painel da plataforma)
+https:// {
+	tls {
+		on_demand
+	}
+	import portal
+}
